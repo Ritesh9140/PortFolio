@@ -81,11 +81,11 @@ export function Contact() {
   const cellClass = "block px-4 py-3 focus-within:bg-[#fff3c9] sm:px-5";
 
   return (
-    <section id="contact">
+    <section id="contact" className="mt-20 lg:mt-28">
       <div aria-hidden="true" className="weave-x relative z-20" />
 
-      <div className="band grid gap-16 py-20 lg:grid-cols-[1fr_1.15fr] lg:gap-20 lg:py-28">
-        <div>
+      <div className="grid gap-16 lg:grid-cols-[1fr_1.15fr] lg:px-edge lg:pt-20">
+        <div className="panel">
           <h2 data-stop className="section-title">Send me something</h2>
           <p className="mt-4 max-w-[30rem] text-xl leading-relaxed">
             A data role, a project, or a question about my work. Fill in the label, or reach me
@@ -109,8 +109,8 @@ export function Contact() {
           </ul>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <Carton className="mt-6 lg:mt-0">
+        <form onSubmit={handleSubmit} className="px-5 lg:px-0">
+          <Carton className="mt-6 lg:mt-7">
             <LabelCell name="To">
               <p className="font-display text-3xl leading-tight sm:text-4xl">{personalInfo.name}</p>
             </LabelCell>

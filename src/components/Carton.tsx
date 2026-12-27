@@ -22,7 +22,7 @@ export function LabelCell({
 }) {
   return (
     <div className={cn("px-4 py-3 sm:px-5", className)}>
-      <p className="text-sm text-[#5a5f63]">{name}</p>
+      <p className="soft text-sm">{name}</p>
       {children}
     </div>
   );

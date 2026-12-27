@@ -9,7 +9,9 @@
    Light always falls from the upper left, in CSS and in 3D.
    --------------------------------------------------------- */
 :root {
-  color-scheme: dark;
+  color-scheme: only dark;
+
+  --edge: 0px;
 
   --background: #0b3446;
   --foreground: #f6f8f6;
@@ -69,7 +71,7 @@
 }
 
 .light {
-  color-scheme: light;
+  color-scheme: only light;
 
   --background: #fbfbf7;
   --foreground: #15181b;
@@ -117,6 +119,17 @@
   --glass: rgb(255 255 255 / 0.7);
   --glass-rim: 0.95;
   --glass-bead: 0.6;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --edge: max(1.75rem, (100vw - 82.5rem) / 2);
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --edge: max(3.5rem, (100vw - 82.5rem) / 2);
+  }
 }
 
 @layer base {
@@ -171,18 +184,85 @@
     line-height: 0.85;
   }
 
+  /* Secondary text: the normal text color, see-through. Forced dark modes keep
+     white text white but turn light grays dark. */
+  .soft {
+    opacity: 0.8;
+  }
+
+  /* Solid sheet mounted on the board, so no trace runs behind the text. On phones
+     it spans the screen and the board shows between the sheets. */
+  .panel {
+    padding: 3rem 1.25rem;
+    background-color: var(--background);
+    border-block: 2px solid var(--trace);
+    @media (min-width: 1024px) {
+      padding: 3.5rem 2.5rem;
+      border: 2px solid var(--trace);
+    }
+  }
+
   /* The flat board pattern gives way to the 3D board under the conveyor */
   .hero-board {
     background: linear-gradient(
       to bottom,
       transparent 18%,
       var(--background) 38%,
-      var(--background) 88%,
+      var(--background) calc(100% - 3rem),
       transparent
     );
   }
 
-  /* Outlined clear area on the board, so no trace runs behind the text */
+  /* Chips are plain boxes, not SVG, so forced dark modes keep them dark */
+  .chip-row {
+    position: relative;
+    isolation: isolate;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4rem;
+    height: 6rem;
+  }
+  .chip-row::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 2rem;
+    top: calc(50% - 13.5px);
+    width: 100vw;
+    height: 27px;
+    background: repeating-linear-gradient(to bottom, var(--copper) 0 3px, transparent 3px 12px);
+  }
+  .chip {
+    @apply font-display;
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 4rem;
+    padding-inline: 1.4rem;
+    font-size: 1.8rem;
+    white-space: nowrap;
+    color: #eef2f3;
+    background: radial-gradient(circle at 13px calc(100% - 13px), #3f4a51 4.5px, transparent 5px) #1f2529;
+    box-shadow:
+      inset 2px 2px 0 #56626a,
+      10px 8px 0 rgb(0 0 0 / 0.28);
+  }
+  .chip::before,
+  .chip::after {
+    content: "";
+    position: absolute;
+    inset-inline: 4px;
+    height: 10px;
+    background: repeating-linear-gradient(to right, #d8dcdd 0 7px, transparent 7px 15px);
+  }
+  .chip::before {
+    bottom: 100%;
+  }
+  .chip::after {
+    top: 100%;
+  }
+
+  /* The hero's text blocks get the same treatment, beside the 3D scene */
   .footprint {
     @media (min-width: 1024px) {
       padding: 1.25rem;

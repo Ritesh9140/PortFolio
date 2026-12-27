@@ -33,7 +33,7 @@ export function Navbar() {
               height={40}
               className="h-10 w-10 rounded-full object-cover"
             />
-            <span className="whitespace-nowrap">{personalInfo.name}</span>
+            <span className="whitespace-nowrap max-[359px]:text-sm">{personalInfo.name}</span>
           </a>
 
           <div className="hidden items-center lg:flex">

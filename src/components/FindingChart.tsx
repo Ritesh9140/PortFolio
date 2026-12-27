@@ -17,7 +17,7 @@ export function FindingChart({ title, note, max, bars }: Finding) {
           <Tooltip key={bar.label}>
             <TooltipTrigger asChild>
               <div tabIndex={0} className="block rounded-sm">
-                <span className="text-base text-muted-foreground">{bar.label}</span>
+                <span className="text-base soft">{bar.label}</span>
                 {/* 5.5rem is kept free so the value fits beside a full-length bar. */}
                 <span className="mt-3 flex items-center pr-[5.5rem]">
                   <motion.span
@@ -38,7 +38,7 @@ export function FindingChart({ title, note, max, bars }: Finding) {
         ))}
       </div>
 
-      <p className="mt-5 text-base leading-relaxed text-muted-foreground">{note}</p>
+      <p className="mt-5 text-base leading-relaxed soft">{note}</p>
     </figure>
   );
 }

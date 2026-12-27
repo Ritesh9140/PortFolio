@@ -22,7 +22,7 @@ function Tools({ items }: { items: string[] }) {
 
 function Bullets({ items }: { items: string[] }) {
   return (
-    <ul className="mt-4 max-w-[42rem] space-y-3 text-lg leading-relaxed text-muted-foreground">
+    <ul className="mt-4 max-w-[42rem] space-y-3 text-lg leading-relaxed soft">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -32,8 +32,8 @@ function Bullets({ items }: { items: string[] }) {
 
 export function Projects() {
   return (
-    <section id="projects">
-      <div className="band overflow-hidden bg-card/80 py-20 lg:py-28">
+    <section id="projects" className="mt-20 lg:mt-28">
+      <div className="panel mx-edge bg-card">
         <SectionHeading title="Projects" chips={["MySQL", "Pandas", "Power BI"]} />
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
@@ -56,7 +56,7 @@ export function Projects() {
         </div>
       </div>
 
-      <div className="band grid overflow-hidden gap-x-20 gap-y-16 py-20 lg:grid-cols-[1.25fr_1fr] lg:py-28">
+      <div className="panel mx-edge mt-20 grid gap-x-20 gap-y-16 lg:mt-28 lg:grid-cols-[1.25fr_1fr]">
         <div>
           <h3 className="font-display text-4xl leading-none sm:text-5xl">{attendanceProject.title}</h3>
           <Tools items={attendanceProject.tech} />
@@ -75,7 +75,7 @@ export function Projects() {
             <CodeLink href={otherProject.github} project={otherProject.title} />
           </div>
         </div>
-        <ChipRow names={["React", "Node.js", "MongoDB"]} className="hidden self-center lg:block" />
+        <ChipRow names={["React", "Node.js", "MongoDB"]} className="hidden self-center lg:flex" />
       </div>
     </section>
   );

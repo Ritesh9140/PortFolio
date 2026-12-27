@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { useTheme } from "@/hooks/use-theme";
-import { board, boardImage } from "@/lib/board";
+import { board, boardMask } from "@/lib/board";
 import { cn } from "@/lib/utils";
 
-const IMAGES = {
-  dark: boardImage(board, { trace: "#134b62", silk: "#1f5c74", pad: "#29586b" }),
-  light: boardImage(board, { trace: "#e6e9e3", silk: "#d6dbd3", pad: "#dcd9c4" }),
-};
+const MASK = boardMask(board);
 
-/** The circuit board that the whole page sits on. */
+/** The circuit board that the whole page sits on. Text goes on a `.panel`. */
 export function BoardBackground({ children }: { children: ReactNode }) {
-  const { theme } = useTheme();
   return (
-    <div className="min-h-screen bg-background text-foreground" style={{ backgroundImage: IMAGES[theme] }}>
+    <div className="relative isolate min-h-screen bg-background text-foreground">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-trace"
+        style={{ maskImage: MASK, WebkitMaskImage: MASK }}
+      />
       {children}
     </div>
   );
@@ -27,7 +27,7 @@ interface Line {
 }
 
 /**
- * A copper line down the left margin with a pad at every section heading. It
+ * A copper line down the left margin, wired to the panel of every section. It
  * lights up as far as the visitor has scrolled.
  */
 export function ScrollTrace() {
@@ -43,12 +43,12 @@ export function ScrollTrace() {
       const origin = parent.getBoundingClientRect();
       const titles = [...parent.querySelectorAll("[data-stop]")].map((el) => {
         const r = el.getBoundingClientRect();
-        return { x: r.left, y: r.top - origin.top + Math.min(r.height, 90) / 2 };
+        return r.top - origin.top + Math.min(r.height, 90) / 2;
       });
-      const left = Math.min(...titles.map((t) => t.x));
-      const start = parent.querySelector("#about")!.getBoundingClientRect().top - origin.top;
-      const x = Math.max(9, left - 58);
-      const stops = titles.map((t) => ({ x: Math.max(9, left - 22), y: t.y }));
+      const edge = parent.querySelector(".panel")!.getBoundingClientRect().left;
+      const start = parent.querySelector("#home")!.getBoundingClientRect().bottom - origin.top;
+      const x = Math.max(9, edge - 36);
+      const stops = titles.map((y) => ({ x: Math.max(9, edge + 1), y }));
       setLine({ x, start, end: stops[stops.length - 1].y, stops });
     };
     const observer = new ResizeObserver(measure);
@@ -87,16 +87,26 @@ export function ScrollTrace() {
             {line.stops.map((stop, i) => {
               const run = stop.x - line.x;
               return (
-                <g
-                  key={stop.y}
-                  className={cn("transition-[stroke] duration-300", i < reached ? "stroke-copper" : "stroke-trace")}
-                >
-                  {run > 0 && <path d={`M${line.x} ${stop.y - run}L${stop.x} ${stop.y}`} />}
-                  <circle cx={stop.x} cy={stop.y} r={5.5} className="fill-background" />
-                </g>
+                run > 0 && (
+                  <path
+                    key={stop.y}
+                    d={`M${line.x} ${stop.y - run}L${stop.x} ${stop.y}`}
+                    className={cn("transition-[stroke] duration-300", i < reached ? "stroke-copper" : "stroke-trace")}
+                  />
+                )
               );
             })}
           </svg>
+          {line.stops.map((stop, i) => (
+            <div
+              key={stop.y}
+              className={cn(
+                "absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] bg-background transition-colors duration-300",
+                i < reached ? "border-copper" : "border-trace",
+              )}
+              style={{ left: stop.x, top: stop.y }}
+            />
+          ))}
           <motion.div
             className="absolute h-4 w-[7px] rounded-sm bg-copper-bright"
             style={{ left: line.x - 3.5, top: -12, y: headY }}

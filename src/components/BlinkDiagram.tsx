@@ -28,7 +28,7 @@ export function BlinkDiagram() {
           </svg>
         </div>
       </div>
-      <figcaption className="mt-4 text-base text-muted-foreground">
+      <figcaption className="mt-4 text-base soft">
         Eye Aspect Ratio (EAR) over time. Illustration of the method, not recorded data.
       </figcaption>
     </figure>

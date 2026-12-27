@@ -35,14 +35,16 @@ function JobCarton({ item, className }: { item: ExperienceItem; className?: stri
 export function Experience() {
   const [current, ...earlier] = experience;
   return (
-    <section id="experience" className="band overflow-hidden pb-20 pt-4 lg:pb-28">
-      <SectionHeading title="Experience" chips={["YOLO", "ByteTrack", "MLflow"]} />
+    <section id="experience" className="mt-20 lg:mt-28">
+      <div className="panel mx-edge lg:py-10">
+        <SectionHeading title="Experience" chips={["YOLO", "ByteTrack", "MLflow"]} />
+      </div>
 
-      <div className="mt-16 grid gap-x-16 gap-y-16 lg:grid-cols-[1.15fr_1fr]">
+      <div className="mt-16 grid gap-x-16 gap-y-16 px-5 lg:mt-20 lg:grid-cols-[1.15fr_1fr] lg:px-edge">
         <JobCarton item={current} />
         {current.accuracy && <TruckFigure {...current.accuracy} />}
       </div>
-      <div className="mt-20 grid items-end gap-x-16 gap-y-16 lg:grid-cols-[1.35fr_1fr]">
+      <div className="mt-20 grid items-end gap-x-16 gap-y-16 px-5 lg:grid-cols-[1.35fr_1fr] lg:px-edge">
         {earlier.map((item, i) => (
           <JobCarton key={item.org} item={item} className={cn(i % 2 === 0 && "carton-dark")} />
         ))}

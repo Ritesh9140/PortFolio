@@ -1,8 +1,14 @@
 import type { Config } from "tailwindcss";
 
-/** Lets opacity modifiers such as bg-card/80 work with hex CSS variables. */
+/**
+ * Lets opacity modifiers such as bg-foreground/85 work with hex CSS variables.
+ * Without a modifier it stays a plain color, which older browsers need.
+ */
 const withAlpha = (name: string) =>
-  `color-mix(in srgb, var(--${name}) calc(<alpha-value> * 100%), transparent)`;
+  (({ opacityValue }: { opacityValue?: string }) =>
+    !opacityValue || opacityValue.startsWith("var(")
+      ? `var(--${name})`
+      : `color-mix(in srgb, var(--${name}) calc(${opacityValue} * 100%), transparent)`) as unknown as string;
 
 export default {
   darkMode: ["class"],
@@ -24,6 +30,8 @@ export default {
       },
     },
     extend: {
+      // Room left and right of the panels, where the board shows
+      spacing: { edge: "var(--edge)" },
       fontFamily: {
         sans: ["Barlow", "ui-sans-serif", "system-ui", "sans-serif"],
       },

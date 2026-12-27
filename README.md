@@ -117,7 +117,16 @@ won't 404 on refresh.
 ## Customizing the theme
 
 Colors are defined as CSS variables in `src/index.css` (`:root` for dark, `.light` for the light
-override) and mapped into Tailwind in `tailwind.config.ts`. `--kraft*` color the cardboard faces,
-`--copper*` the line that follows the scroll, and `--mark` / `--mark-neutral` the charts. The circuit
-board colors are in `src/components/BoardBackground.tsx` (page) and `src/scene/conveyor-scene.ts`
-(3D floor). The other 3D colors are in `src/scene/materials.ts`.
+override) and mapped into Tailwind in `tailwind.config.ts`. `--trace` colors the circuit board,
+`--copper*` the line that follows the scroll, `--kraft*` the cardboard faces, and `--mark` /
+`--mark-neutral` the charts. The 3D floor has its own colors in `src/scene/conveyor-scene.ts`, and
+the other 3D colors are in `src/scene/materials.ts`.
+
+### Keeping it readable in forced dark modes
+
+Some phone browsers (Samsung Internet, for example) recolor pages in their dark mode, even pages that
+are already dark. They invert colors inside SVG images and turn light gray text dark. So:
+
+- Put text on a `.panel` (a solid sheet), never directly on the circuit board.
+- Use `.soft` for secondary text instead of a gray color.
+- Draw dark shapes with CSS, not with SVG fills.

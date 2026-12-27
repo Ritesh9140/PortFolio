@@ -7,7 +7,7 @@ const SHADES = ["", "crate-dark", "", "crate-light"];
 /** A warehouse rack: one bay per category, one crate per skill. */
 export function Skills() {
   return (
-    <section id="skills" className="band overflow-hidden bg-card/80 py-20 lg:py-28">
+    <section id="skills" className="panel mx-edge mt-20 bg-card lg:mt-28">
       <SectionHeading title="Skills" chips={["Python", "SQL", "R"]} />
 
       <dl className="mt-10 grid gap-y-8 lg:mt-12">

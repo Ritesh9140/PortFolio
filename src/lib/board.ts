@@ -104,14 +104,11 @@ function wraps(points: Point[], size: number) {
   return shifts;
 }
 
-export interface BoardColors {
-  trace: string;
-  silk: string;
-  pad: string;
-}
-
-/** The board as a tiling CSS background image. */
-export function boardImage({ size, traces, parts }: BoardLayout, colors: BoardColors, cell = 24) {
+/**
+ * The board as a tiling CSS mask. The color comes from a CSS background, because
+ * forced dark modes (Samsung Internet) invert the colors inside an image.
+ */
+export function boardMask({ size, traces, parts }: BoardLayout, cell = 24) {
   const paths: string[] = [];
   const vias: string[] = [];
   for (const points of traces)
@@ -135,10 +132,10 @@ export function boardImage({ size, traces, parts }: BoardLayout, colors: BoardCo
   }
   const side = size * cell;
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" fill="none">` +
-    `<g stroke="${colors.trace}" stroke-width="3" stroke-linejoin="round"><path d="${paths.join("")}"/><path d="${vias.join("")}"/></g>` +
-    `<path d="${outlines.join("")}" stroke="${colors.silk}" stroke-width="1.5"/><path d="${pads.join("")}" fill="${colors.pad}"/>` +
-    `<g fill="${colors.silk}" font-family="Arial,sans-serif" font-size="13">${labels.join("")}</g></svg>`;
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" fill="none" stroke="#000">` +
+    `<g stroke-width="3" stroke-linejoin="round"><path d="${paths.join("")}"/><path d="${vias.join("")}"/></g>` +
+    `<path d="${outlines.join("")}" stroke-width="1.5"/>` +
+    `<g fill="#000" stroke="none" font-family="Arial,sans-serif" font-size="13"><path d="${pads.join("")}"/>${labels.join("")}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 

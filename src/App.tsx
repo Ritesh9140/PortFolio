@@ -20,7 +20,7 @@ export default function App() {
         <TooltipProvider delayDuration={150}>
           <BoardBackground>
             <Navbar />
-            <main className="relative">
+            <main className="relative overflow-x-clip">
               <ScrollTrace />
               <Hero />
               <About />
