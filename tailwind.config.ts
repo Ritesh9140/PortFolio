@@ -1,5 +1,9 @@
 import type { Config } from "tailwindcss";
 
+/** Lets opacity modifiers such as bg-card/80 work with hex CSS variables. */
+const withAlpha = (name: string) =>
+  `color-mix(in srgb, var(--${name}) calc(<alpha-value> * 100%), transparent)`;
+
 export default {
   darkMode: ["class"],
   content: [
@@ -21,18 +25,16 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["Space Grotesk", "Inter", "ui-sans-serif", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+        sans: ["Barlow", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
         border: "var(--border)",
         input: "var(--input)",
         ring: "var(--ring)",
         background: "var(--background)",
-        foreground: "var(--foreground)",
+        foreground: withAlpha("foreground"),
         primary: {
-          DEFAULT: "var(--primary)",
+          DEFAULT: withAlpha("primary"),
           foreground: "var(--primary-foreground)",
         },
         secondary: {
@@ -50,16 +52,22 @@ export default {
         accent: {
           DEFAULT: "var(--accent)",
           foreground: "var(--accent-foreground)",
-          teal: "var(--accent-teal)",
-          blue: "var(--accent-blue)",
-          violet: "var(--accent-violet)",
+        },
+        trace: "var(--trace)",
+        copper: {
+          DEFAULT: "var(--copper)",
+          bright: "var(--copper-bright)",
+        },
+        mark: {
+          DEFAULT: "var(--mark)",
+          neutral: "var(--mark-neutral)",
         },
         popover: {
           DEFAULT: "var(--popover)",
           foreground: "var(--popover-foreground)",
         },
         card: {
-          DEFAULT: "var(--card)",
+          DEFAULT: withAlpha("card"),
           foreground: "var(--card-foreground)",
         },
       },
@@ -82,29 +90,11 @@ export default {
           from: { opacity: "0", transform: "translateY(16px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-12px)" },
-        },
-        "pulse-glow": {
-          "0%, 100%": { opacity: "0.5" },
-          "50%": { opacity: "1" },
-        },
-        gradient: {
-          "0%, 100%": { backgroundPosition: "0% 50%" },
-          "50%": { backgroundPosition: "100% 50%" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.6s ease-out forwards",
-        float: "float 6s ease-in-out infinite",
-        "pulse-glow": "pulse-glow 3s ease-in-out infinite",
-        gradient: "gradient 8s ease infinite",
-      },
-      backgroundSize: {
-        "300%": "300% 300%",
       },
     },
   },

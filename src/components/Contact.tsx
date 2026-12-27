@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { Github, Linkedin, Mail, Phone, Send } from "lucide-react";
-import { SectionReveal } from "@/components/SectionReveal";
+import { Carton, LabelCell } from "@/components/Carton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { personalInfo } from "@/data/portfolio-data";
+import { cn } from "@/lib/utils";
 
 const isFormEndpointConfigured = !personalInfo.formEndpoint.includes("YOUR_FORM_ID");
 
@@ -75,84 +76,88 @@ export function Contact() {
     { icon: Linkedin, label: personalInfo.linkedinHandle, href: personalInfo.linkedin },
   ];
 
+  const fieldClass =
+    "mt-1 h-11 rounded-none border-0 bg-transparent px-0 py-1 text-lg text-[#15181b] focus-visible:ring-0";
+  const cellClass = "block px-4 py-3 focus-within:bg-[#fff3c9] sm:px-5";
+
   return (
-    <section id="contact" className="relative py-28">
-      <div className="section-glow left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 bg-accent-blue/10" />
+    <section id="contact">
+      <div aria-hidden="true" className="weave-x relative z-20" />
 
-      <div className="container relative z-10 mx-auto px-6">
-        <SectionReveal className="mb-14 text-center">
-          <p className="font-mono text-sm uppercase tracking-widest text-accent-teal">
-            Get In Touch
+      <div className="band grid gap-16 py-20 lg:grid-cols-[1fr_1.15fr] lg:gap-20 lg:py-28">
+        <div>
+          <h2 data-stop className="section-title">Send me something</h2>
+          <p className="mt-4 max-w-[30rem] text-xl leading-relaxed">
+            A data role, a project, or a question about my work. Fill in the label, or reach me
+            directly.
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold sm:text-5xl">Let's Build Something</h2>
-          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-            Have a project in mind, an opportunity, or just want to talk AI and code? My inbox is
-            open.
-          </p>
-        </SectionReveal>
 
-        <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_1.2fr]">
-          <SectionReveal className="space-y-4">
+          <ul className="mt-8 space-y-1">
             {contactMethods.map(({ icon: Icon, label, href }) => (
-              <a
-                key={label}
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel="noopener noreferrer"
-                className="glass-card flex items-center gap-4 rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40"
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <Icon className="h-4 w-4 text-primary" />
-                </div>
-                <span className="break-all text-sm text-foreground">{label}</span>
-              </a>
+              <li key={label}>
+                <a
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center gap-4 text-lg font-medium underline-offset-4 hover:underline"
+                >
+                  <Icon className="h-5 w-5 shrink-0" />
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+                </a>
+              </li>
             ))}
-          </SectionReveal>
+          </ul>
+        </div>
 
-          <SectionReveal delay={0.15}>
-            <form onSubmit={handleSubmit} className="glass-card space-y-5 rounded-2xl p-7">
-              <div>
-                <Label htmlFor="name">Name</Label>
+        <form onSubmit={handleSubmit}>
+          <Carton className="mt-6 lg:mt-0">
+            <LabelCell name="To">
+              <p className="font-display text-3xl leading-tight sm:text-4xl">{personalInfo.name}</p>
+            </LabelCell>
+            <div className="grid divide-y-2 divide-[#15181b] border-t-2 border-[#15181b] sm:grid-cols-2 sm:divide-x-2 sm:divide-y-0">
+              <Label htmlFor="name" className={cellClass}>
+                Your name
                 <Input
                   id="name"
-                  className="mt-2"
+                  autoComplete="name"
+                  className={fieldClass}
                   value={formData.name}
                   onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-                  placeholder="Your name"
                   maxLength={100}
                 />
-              </div>
-              <div>
-                <Label htmlFor="email">Email</Label>
+              </Label>
+              <Label htmlFor="email" className={cellClass}>
+                Your email
                 <Input
                   id="email"
                   type="email"
-                  className="mt-2"
+                  autoComplete="email"
+                  className={fieldClass}
                   value={formData.email}
                   onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
-                  placeholder="your@email.com"
                   maxLength={255}
                 />
-              </div>
-              <div>
-                <Label htmlFor="message">Message</Label>
-                <Textarea
-                  id="message"
-                  className="mt-2"
-                  rows={5}
-                  value={formData.message}
-                  onChange={(e) => setFormData((p) => ({ ...p, message: e.target.value }))}
-                  placeholder="Tell me about your project or opportunity…"
-                  maxLength={1000}
-                />
-              </div>
-              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-                <Send className="h-4 w-4" />
-                {isSubmitting ? "Sending…" : "Send Message"}
+              </Label>
+            </div>
+            <Label htmlFor="message" className={cn(cellClass, "border-t-2 border-[#15181b]")}>
+              Message
+              <Textarea
+                id="message"
+                className={cn(fieldClass, "h-auto min-h-[150px]")}
+                rows={5}
+                value={formData.message}
+                onChange={(e) => setFormData((p) => ({ ...p, message: e.target.value }))}
+                maxLength={1000}
+              />
+            </Label>
+            <div className="border-t-2 border-[#15181b] p-4 sm:p-5">
+              <Button type="submit" size="lg" disabled={isSubmitting} className="bg-[#c8102e] text-white hover:bg-[#a50d26]">
+                <Send />
+                {isSubmitting ? "Sending…" : "Send message"}
               </Button>
-            </form>
-          </SectionReveal>
-        </div>
+            </div>
+          </Carton>
+        </form>
       </div>
     </section>
   );

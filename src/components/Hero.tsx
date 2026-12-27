@@ -1,169 +1,127 @@
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowDown, Download, Github, Linkedin, Mail, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Download, PackagePlus } from "lucide-react";
+import { SocialLinks } from "@/components/SocialLinks";
 import { Button } from "@/components/ui/button";
 import { personalInfo } from "@/data/portfolio-data";
+import { useTheme } from "@/hooks/use-theme";
+import { cn } from "@/lib/utils";
+import type { createConveyorScene } from "@/scene/conveyor-scene";
 
-function useTypingEffect(words: string[], typingSpeed = 80, pauseTime = 1600) {
-  const [text, setText] = useState("");
-  const [wordIndex, setWordIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const currentWord = words[wordIndex % words.length];
-    let timeout: ReturnType<typeof setTimeout>;
-
-    if (!isDeleting && text === currentWord) {
-      timeout = setTimeout(() => setIsDeleting(true), pauseTime);
-    } else if (isDeleting && text === "") {
-      setIsDeleting(false);
-      setWordIndex((i) => i + 1);
-    } else {
-      timeout = setTimeout(
-        () => {
-          setText((t) =>
-            isDeleting ? currentWord.slice(0, t.length - 1) : currentWord.slice(0, t.length + 1),
-          );
-        },
-        isDeleting ? typingSpeed / 2 : typingSpeed,
-      );
-    }
-
-    return () => clearTimeout(timeout);
-  }, [text, isDeleting, wordIndex, words, typingSpeed, pauseTime]);
-
-  return text;
-}
+type ConveyorScene = ReturnType<typeof createConveyorScene>;
 
 export function Hero() {
-  const typedText = useTypingEffect(personalInfo.typingWords);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const trackerRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const sceneRef = useRef<ConveyorScene | null>(null);
+  const [isReady, setIsReady] = useState(false);
+  const [isFull, setIsFull] = useState(false);
+  const { theme } = useTheme();
+
+  // three.js loads after the page is readable. Until then, and wherever WebGL
+  // is missing, the plain round photo stands in for the scene.
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      import("@/scene/conveyor-scene"),
+      // The scene prints this typeface on its labels and counter.
+      document.fonts.load('600 40px "Barlow Condensed"'),
+      document.fonts.load('700 40px "Barlow Condensed"'),
+    ])
+      .then(([{ createConveyorScene }]) => {
+        if (cancelled || !hostRef.current || !trackerRef.current || !labelRef.current) return;
+        sceneRef.current = createConveyorScene({
+          host: hostRef.current,
+          tracker: trackerRef.current,
+          trackerLabel: labelRef.current,
+          photoUrl: personalInfo.portraitUrl,
+          reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          onReady: () => !cancelled && setIsReady(true),
+          onParcels: ({ full }) => !cancelled && setIsFull(full),
+        });
+      })
+      .catch((error) => console.warn("3D scene unavailable, showing the photo instead.", error));
+    return () => {
+      cancelled = true;
+      sceneRef.current?.dispose();
+      sceneRef.current = null;
+      setIsReady(false);
+    };
+  }, []);
+
+  useEffect(() => sceneRef.current?.setTheme(theme), [theme, isReady]);
 
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center overflow-hidden pt-24"
+      className="hero-board flex flex-col overflow-hidden pt-24 lg:min-h-[max(100svh,40rem)] lg:pt-20"
     >
-      {/* Background */}
-      <div className="bg-grid absolute inset-0 opacity-40" />
-      <div className="section-glow left-1/2 top-0 h-[520px] w-[520px] -translate-x-1/2 bg-accent-teal/20" />
-      <div className="section-glow bottom-0 right-0 h-[380px] w-[380px] bg-accent-violet/20" />
+      <h1 className="extruded px-5 text-[21vw] leading-[0.84] lg:whitespace-nowrap lg:text-center lg:text-[min(12.6vw,21svh)]">
+        {personalInfo.name.split(" ").map((word) => (
+          <span key={word} className="block lg:inline">
+            {word}{" "}
+          </span>
+        ))}
+      </h1>
 
-      <div className="container relative z-10 mx-auto grid items-center gap-12 px-6 lg:grid-cols-[1.3fr_1fr]">
-        <div>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-4 flex items-center gap-2 font-mono text-sm text-accent-teal"
+      <div className="relative flex flex-1 flex-col lg:block">
+        <div ref={hostRef} className="relative h-[min(94vw,62svh)] lg:absolute lg:inset-0 lg:h-auto">
+          <div
+            className={cn(
+              "absolute inset-0 flex items-center justify-center transition-opacity duration-500",
+              isReady && "opacity-0",
+            )}
           >
-            <span className="h-2 w-2 animate-pulse rounded-full bg-accent-teal" />
-            Available for opportunities
-          </motion.p>
+            <img
+              src={personalInfo.portraitUrl}
+              width={880}
+              height={880}
+              alt={`Portrait of ${personalInfo.name}`}
+              className="aspect-square h-[52%] w-auto rounded-full border-[10px] border-[#c8102e] object-cover"
+            />
+          </div>
+        </div>
+        {/* Sits over the canvas, positioned by the scene */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div ref={trackerRef} className="tracker absolute left-0 top-0 opacity-0">
+            <span
+              ref={labelRef}
+              className="absolute left-0 top-full mt-1 whitespace-nowrap bg-[#c8102e] px-2 py-0.5 text-[15px] font-semibold text-white"
+            />
+          </div>
+        </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-display text-4xl font-bold leading-[1.05] sm:text-6xl lg:text-7xl"
-          >
-            Hi, I'm{" "}
-            <span className="text-gradient bg-[length:200%_auto]">{personalInfo.name}</span>
-          </motion.h1>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-5 h-9 font-mono text-lg text-muted-foreground sm:text-2xl"
-          >
-            <span>{typedText}</span>
-            <span className="ml-0.5 inline-block w-[2px] animate-pulse bg-accent-teal align-middle" style={{ height: "1em" }} />
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
-          >
-            {personalInfo.intro}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="mt-9 flex flex-wrap items-center gap-4"
-          >
-            <Button size="lg" asChild>
-              <a href={personalInfo.resumeUrl} download>
-                <Download className="h-4 w-4" />
-                Download Resume
+        <div className="pointer-events-none relative grid gap-10 px-5 pb-12 pt-4 sm:grid-cols-2 lg:absolute lg:inset-x-0 lg:bottom-0 lg:flex lg:items-end lg:justify-between lg:px-[max(1.25rem,calc((100vw-82rem)/2))] lg:pb-10">
+          <div className="footprint pointer-events-auto lg:w-[19.5rem]">
+            <p className="font-display text-3xl">{personalInfo.role}</p>
+            <p className="mt-2 text-lg leading-snug">{personalInfo.intro}</p>
+            <Button size="lg" asChild className="mt-5 bg-foreground text-background hover:bg-foreground/85">
+              <a href={personalInfo.resumeUrl} download={personalInfo.resumeFileName}>
+                <Download />
+                Download resume
               </a>
             </Button>
+            <SocialLinks className="mt-3" />
+          </div>
+
+          <div className={cn("footprint pointer-events-auto lg:w-[18rem]", !isReady && "invisible")}>
+            <p className="text-lg leading-snug">
+              Every package is counted once, even when it comes round again. Fixing double counts is
+              part of my work at K2 Analytics.
+            </p>
             <Button
               size="lg"
               variant="outline"
-              onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
+              disabled={isFull}
+              onClick={() => sceneRef.current?.addParcel()}
+              className="mt-5 border-2 border-foreground hover:bg-foreground hover:text-background"
             >
-              <Send className="h-4 w-4" />
-              Contact Me
+              <PackagePlus />
+              {isFull ? "The belt is full" : "Add a package"}
             </Button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="mt-10 flex items-center gap-4"
-          >
-            {[
-              { icon: Github, href: personalInfo.github, label: "GitHub" },
-              { icon: Linkedin, href: personalInfo.linkedin, label: "LinkedIn" },
-              { icon: Mail, href: `mailto:${personalInfo.email}`, label: "Email" },
-            ].map(({ icon: Icon, href, label }) => (
-              <a
-                key={label}
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary/50 text-muted-foreground transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary"
-              >
-                <Icon className="h-4 w-4" />
-              </a>
-            ))}
-          </motion.div>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="relative order-first mx-auto lg:order-last"
-        >
-          <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-br from-accent-teal/30 via-accent-blue/20 to-accent-violet/30 blur-2xl" />
-          <div
-            className="relative h-56 w-56 animate-float overflow-hidden rounded-full border-2 border-primary/40 shadow-[0_0_60px_-15px] shadow-accent-teal/40 sm:h-72 sm:w-72 lg:h-96 lg:w-96"
-          >
-            <img
-              src={personalInfo.photoUrl}
-              alt={personalInfo.name}
-              className="h-full w-full object-cover"
-            />
           </div>
-        </motion.div>
+        </div>
       </div>
-
-      <motion.button
-        onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        aria-label="Scroll to About section"
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground hover:text-primary"
-      >
-        <ArrowDown className="h-5 w-5" />
-      </motion.button>
     </section>
   );
 }

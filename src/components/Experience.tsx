@@ -1,68 +1,51 @@
-import { Briefcase } from "lucide-react";
-import { SectionReveal } from "@/components/SectionReveal";
-import { experience } from "@/data/portfolio-data";
+import { Carton, LabelCell } from "@/components/Carton";
+import { SectionHeading } from "@/components/SectionHeading";
+import { TruckFigure } from "@/components/TruckFigure";
+import { experience, type ExperienceItem } from "@/data/portfolio-data";
 import { cn } from "@/lib/utils";
 
-export function Experience() {
+function JobCarton({ item, className }: { item: ExperienceItem; className?: string }) {
   return (
-    <section id="experience" className="relative py-28">
-      <div className="container mx-auto px-6">
-        <SectionReveal className="mb-16 text-center">
-          <p className="font-mono text-sm uppercase tracking-widest text-accent-teal">
-            Career So Far
-          </p>
-          <h2 className="mt-3 font-display text-3xl font-bold sm:text-5xl">Experience</h2>
-        </SectionReveal>
+    <Carton className={className}>
+      <div className="grid divide-y-2 divide-[#15181b] sm:grid-cols-[1fr_auto] sm:divide-x-2 sm:divide-y-0">
+        <LabelCell name={item.orgLabel ?? "Company"}>
+          <p className="text-lg font-semibold leading-snug">{item.org}</p>
+        </LabelCell>
+        <LabelCell name="Dates">
+          <p className="whitespace-nowrap text-lg font-semibold leading-snug">{item.period}</p>
+        </LabelCell>
+      </div>
+      <LabelCell name="Role" className="border-t-2 border-[#15181b]">
+        <h3 className="mt-0.5 font-display text-3xl leading-none sm:text-4xl">{item.role}</h3>
+      </LabelCell>
+      <LabelCell name="Contents" className="border-t-2 border-[#15181b]">
+        <ul className="mt-1 max-w-[44rem] space-y-3 text-[17px] leading-relaxed">
+          {item.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      </LabelCell>
+      <LabelCell name="Packed with" className="border-t-2 border-[#15181b]">
+        <p className="text-[17px] font-semibold">{item.tech.join(", ")}</p>
+      </LabelCell>
+    </Carton>
+  );
+}
 
-        <div className="relative mx-auto max-w-3xl">
-          <div className="absolute left-[19px] top-2 bottom-2 w-px bg-border sm:left-1/2" />
+export function Experience() {
+  const [current, ...earlier] = experience;
+  return (
+    <section id="experience" className="band overflow-hidden pb-20 pt-4 lg:pb-28">
+      <SectionHeading title="Experience" chips={["YOLO", "ByteTrack", "MLflow"]} />
 
-          <div className="space-y-10">
-            {experience.map((item, i) => (
-              <SectionReveal key={item.role} delay={i * 0.1} className="relative">
-                <div
-                  className={cn(
-                    "flex flex-col gap-4 sm:flex-row",
-                    i % 2 === 1 && "sm:flex-row-reverse",
-                  )}
-                >
-                  <div className="absolute left-0 top-1 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background sm:left-1/2 sm:-translate-x-1/2">
-                    <Briefcase className="h-4 w-4 text-primary" />
-                  </div>
-
-                  <div className="w-full pl-14 sm:w-1/2 sm:pl-0 sm:even:pl-0">
-                    <div
-                      className={cn(
-                        "glass-card rounded-2xl p-6",
-                        item.highlight && "border-primary/40",
-                        i % 2 === 1 ? "sm:ml-10" : "sm:mr-10",
-                      )}
-                    >
-                      <p className="font-mono text-xs uppercase tracking-wide text-accent-teal">
-                        {item.period}
-                      </p>
-                      <h3 className="mt-2 font-display text-lg font-semibold sm:text-xl">
-                        {item.role}
-                      </h3>
-                      <p className="mt-1 text-sm font-medium text-muted-foreground">{item.org}</p>
-                      <ul className="mt-4 space-y-2">
-                        {item.points.map((point, idx) => (
-                          <li
-                            key={idx}
-                            className="flex gap-2 text-sm leading-relaxed text-muted-foreground"
-                          >
-                            <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent-teal" />
-                            {point}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </SectionReveal>
-            ))}
-          </div>
-        </div>
+      <div className="mt-16 grid gap-x-16 gap-y-16 lg:grid-cols-[1.15fr_1fr]">
+        <JobCarton item={current} />
+        {current.accuracy && <TruckFigure {...current.accuracy} />}
+      </div>
+      <div className="mt-20 grid items-end gap-x-16 gap-y-16 lg:grid-cols-[1.35fr_1fr]">
+        {earlier.map((item, i) => (
+          <JobCarton key={item.org} item={item} className={cn(i % 2 === 0 && "carton-dark")} />
+        ))}
       </div>
     </section>
   );
